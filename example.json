@@ -1,0 +1,18 @@
+{
+    "data": [ ],
+    "links": {
+        "first": "",
+        "last": "",
+        "prev": null,
+        "next": null
+    },
+    "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 1,
+        "path": "",
+        "per_page": 20,
+        "to": 1,
+        "total": 1
+    }
+}
