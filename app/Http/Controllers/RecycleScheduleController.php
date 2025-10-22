@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 
 use App\Http\Resources\RecycleScheduleResource;
+use App\Mail\NotifyCustomerMail;
+use App\Mail\NotifyRecyclerMail;
 use App\Models\RecycleCenter;
 use App\Models\RecycleSchedule;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 /*  Default   =   1
     Customer  =   2
@@ -215,8 +218,6 @@ class RecycleScheduleController extends Controller
 
 
     public function storeOfCustomer(Request $request){
-        Log::Info('$request');
-        Log::Info($request);
         $customerId = Auth::user()->id;
         $data = new RecycleSchedule();
         $data->customerId = $customerId;
@@ -233,6 +234,12 @@ class RecycleScheduleController extends Controller
         $data->created_at = now();
         $data->updated_at = now();
         $data->save();
+        
+        $center = RecycleCenter::find($data->centerId);
+        Mail::to($center->email)->send(new NotifyRecyclerMail($data));
+        $user = User::find($center->userId);
+        Mail::to($user->email)->send(new NotifyRecyclerMail($data));
+        
         return response()->json([
             'message' => 'Data saved successfully.',
             'status' => 1,
@@ -247,9 +254,7 @@ class RecycleScheduleController extends Controller
         $data = RecycleSchedule::find($id);
         $data->recyclerId = $recyclerId;
         $data->recyclerStatus = $request->recyclerStatus;
-        if(!empty($request->customerStatus)){
-            $data->customerStatus = $request->customerStatus;
-        }
+        $data->customerStatus = $request->recyclerStatus;
         $data->recyclerName = $request->recyclerName;
         $data->recyclerAddress = $request->recyclerAddress;
         $data->recyclerPhone = $request->recyclerPhone;
@@ -258,6 +263,10 @@ class RecycleScheduleController extends Controller
         $data->created_at = now();
         $data->updated_at = now();
         $data->save();
+
+        $user = User::find($data->customerId);
+        Mail::to($user->email)->send(new NotifyCustomerMail($data));
+        
         return response()->json([
             'message' => 'Data saved successfully.',
             'status' => 1,
@@ -302,29 +311,7 @@ class RecycleScheduleController extends Controller
             ]);
     }
 
-    public function updateCustomerStatus(Request $request, $id){
-            $data = RecycleSchedule::find($id);
-            $data->customerStatus = $request->customerStatus;
-            $data->updated_at = now();
-            $data->save();
-            return response()->json([
-                'message' => 'Data saved successfully.',
-                'status' => 1,
-                'data' => new RecycleScheduleResource($data)
-            ]);
-    }
-
-    public function updateRecyclerStatus(Request $request, $id){
-            $data = RecycleSchedule::find($id);
-            $data->recyclerStatus = $request->recyclerStatus;
-            $data->updated_at = now();
-            $data->save();
-            return response()->json([
-                'message' => 'Data saved successfully.',
-                'status' => 1,
-                'data' => new RecycleScheduleResource($data)
-            ]);
-    }
+   
 
 }
 

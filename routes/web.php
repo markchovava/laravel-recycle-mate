@@ -14,12 +14,10 @@ use Illuminate\Support\Facades\Route;
 
 
 
-Route::get('/', function () {
-    return response()->json([
-        'data' => 'Working',
-        'status' => 1
-    ]);
-});
+
+
+
+Route::get('/', [RecycleCenterController::class, 'index']);
 
 
 Route::post('/login', [AuthController::class, 'login']);
